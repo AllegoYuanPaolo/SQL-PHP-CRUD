@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+</head>
+<body>
+    <?php 
+        include 'databaseConn.php';
+        session_start();
+        //if no session variable for driver_id; return to login
+        if (!isset($_SESSION['driver_id'])) {
+            header("Location: login.php");
+            exit();
+        }
+
+        $username = $_SESSION['username'];
+        $driver_id = $_SESSION['driver_id'];
+
+        $stmt = $conn->prepare('SELECT team FROM users WHERE driver_id = ?');
+        $stmt->bind_param('i', $driver_id);
+
+        $stmt->bind_result($teamName);
+        
+        $stmt->execute();
+        $stmt->fetch();
+
+    ?>
+    
+    
+    <h1><?php echo "Welcome, {$username}!"; ?> </h1>
+    <hr>
+    <h2><?php echo "Team: {$teamName}</h2>"; ?> </h2>
+
+
+
+    <?php 
+        $stmt->close();
+        $conn->close(); 
+    ?>
+
+     <form method="get">
+    <input type="button" value="Add a New Car" onclick="location.href='addEntry.php'">
+    <input type="button" value="Delete a Car" onclick="location.href='delete.php'">
+   </form>
+
+    
+</body>
+</html>

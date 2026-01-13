@@ -14,7 +14,7 @@ if ($conn->connect_error) {
 }
 
 //Try a query
-$result = $conn->query('SELECT * FROM cars');
+$result = $conn->query('SELECT * FROM cars ORDER BY brand');
 
 //Display results
 
@@ -24,8 +24,8 @@ if ($result->num_rows === 0){
 }
 
 while ($row = $result->fetch_assoc()) { 
-    echo "Car ID: {$row['id']} - Brand: {$row['brand']} Model: {$row['model']}<br>";
-    }
+    echo "Car ID: {$row['id']} - {$row['brand']} {$row['model']}<br>";
+}
     
 echo "<hr>";
 
@@ -40,8 +40,9 @@ $conn->close();
     <title>Cars</title>
 </head>
 <body>
-   <form method="get" action="addEntry.html">
-    <input type="submit" value="Add a New Car">
+   <form method="get">
+    <input type="button" value="Add a New Car" onclick="location.href='addEntry.php'">
+    <input type="button" value="Delete a Car" onclick="location.href='delete.php'">
    </form>
 </body>
 </html>
