@@ -8,7 +8,7 @@ function sanitizeData($data){
      * @var mixed
      */
     $data = trim($data);
-    $data = stripslashes($data);
+    $data = stripslashes($data); 
     $data = htmlspecialchars($data);
     return $data;
 }

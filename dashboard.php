@@ -40,11 +40,31 @@
         $conn->close(); 
     ?>
 
-     <form method="get">
-    <input type="button" value="Add a New Car" onclick="location.href='addEntry.php'">
-    <input type="button" value="Delete a Car" onclick="location.href='delete.php'">
+    <form method="get">
+        <input type="button" value="Add a New Car" onclick="location.href='addEntry.php'">
+        <input type="button" value="Delete a Car" onclick="location.href='delete.php'">
+        <input type="button" value="Edit a Car" onclick="location.href='edit.php'">
    </form>
 
+    <fieldset>
+        <legend>Cars</legend>
+        <?php 
+            include 'databaseConn.php';
+            $stmt = $conn->prepare('SELECT brand, model FROM cars WHERE
+            driver_id = ?');
+            $stmt->bind_param('i', $driver_id);
+            $stmt->bind_result($brand, $model);
+
+            $stmt->execute();
+
+            while ($stmt->fetch()) {
+                echo "- {$brand} {$model}<br>";
+            }
+
+
+            $conn->close();
+        ?>
+    </fieldset>
     
 </body>
 </html>

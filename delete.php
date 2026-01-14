@@ -11,12 +11,23 @@
         <label>Select Car to delete</label>
         <select name="car_ID">
             <?php
-                include 'databaseConn.php';
-                $result = $conn->query('SELECT * FROM cars');
+                 session_start();
                 
+                if (!isset($_SESSION['driver_id'])) {
+                    header("Location: index.php");
+                    exit();
+                }
+                $driver_id = $_SESSION['driver_id'];
+
+                include 'databaseConn.php';
+                $stmt = $conn->prepare('SELECT car_id, brand, model FROM cars WHERE driver_id = ?');
+                $stmt->bind_param("i", $driver_id);
+                $stmt->bind_result($CarID, $brand, $model);
+                $stmt->execute();
+
                 //Use the database as dropdown options
-                while ($row = $result->fetch_assoc()) {
-                    echo "<option value= {$row['id']}> {$row['brand']} {$row['model']}</option>";
+                while ($stmt->fetch()) {
+                    echo "<option value= {$CarID}> {$brand} {$model}</option>";
                 }
             ?>
         </select>
@@ -32,11 +43,12 @@
     </form>
     
     <?php
+       
         $deleteItem = $_POST['car_ID'] ?? null;
 
         if ($deleteItem) {
-            $stmt = $conn->prepare('SELECT * FROM cars WHERE id = ?');
-            $stmt->bind_param('i', $deleteItem);
+            $stmt = $conn->prepare('SELECT car_id, brand, model FROM cars WHERE car_id = ? AND driver_id = ?');
+            $stmt->bind_param('ii', $deleteItem, $driver_id);
 
             if ($stmt->execute()){
                 $stmt->bind_result($id, $brand, $model);
@@ -45,8 +57,8 @@
                     echo "Deleting Car ID: {$id} - {$brand} {$model}<br>";
                 }
             
-                    $deleteStmt = $conn->prepare('DELETE FROM cars WHERE id = ?');
-                    $deleteStmt->bind_param('i', $deleteItem);
+                    $deleteStmt = $conn->prepare('DELETE FROM cars WHERE car_id = ? AND driver_id = ?');
+                    $deleteStmt->bind_param('ii', $deleteItem, $driver_id);
                     
                     if ($deleteStmt->execute()){
                         echo "<h2>Car Deleted Successfully</h2>";

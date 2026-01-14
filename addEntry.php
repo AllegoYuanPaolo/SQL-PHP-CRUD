@@ -58,7 +58,7 @@
 
         //Prepare and bind the SQL query
         $stmt = $conn->prepare("INSERT INTO cars (brand, model, driver_id) VALUES (?, ?, ?)");
-        $stmt->bind_param("ss", $name, $model, $driver_id);
+        $stmt->bind_param("ssi", $name, $model, $driver_id);
 
         //Execute the query and check for success
         if ($stmt->execute() === TRUE){
