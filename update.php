@@ -11,51 +11,78 @@
         <label>Select Car to Update</label>
         <select name="car_ID">
             <?php
+                session_start();
+                $driver_id = $_SESSION['driver_id'];
+                if (!isset($_SESSION['driver_id'])){
+                    header("Location: index.php");
+                    exit;
+                }
+
                 include 'databaseConn.php';
-                $result = $conn->query('SELECT * FROM cars');
+                $showCars = $conn->prepare('SELECT car_id, brand, model FROM cars WHERE driver_id = (?)');
+                $showCars->bind_param("i", $driver_id);
+                $showCars->bind_result($showCarID, $showBrand, $showModel);
+                $showCars->execute();
+                
                 
                 //Use the database as dropdown options
-                while ($row = $result->fetch_assoc()) {
-                    echo "<option value= {$row['id']}> {$row['brand']} {$row['model']}</option>";
+                while ($showCars->fetch()) {
+                    echo "<option value= {$showCarID}> {$showBrand} {$showModel}</option>";
                 }
+                $showCars->close();
             ?>
-            <input type="submit" value="Update">
         </select>
-            
+        <input type="submit" value="Update">
+    </form>
             <?php 
                 $selected = $_POST['car_ID'] ?? null;
                 echo "{$selected}";
             ?>
-
-    </form>
     
     <?php
-        $deleteItem = $_POST['car_ID'] ?? null;
+        $updateID = $_POST['car_ID'] ?? null;
 
-        if ($deleteItem) {
-            $stmt = $conn->prepare('SELECT * FROM cars WHERE id = ?');
-            $stmt->bind_param('i', $deleteItem);
+        if ($updateID) {
+            $stmt = $conn->prepare('SELECT car_id, brand, model FROM cars WHERE car_id = (?) and driver_id = (?)');
+            $stmt->bind_param('ii', $updateID, $driver_id);
+            $stmt->bind_result($id, $brand, $model);
 
             if ($stmt->execute()){
-                $stmt->bind_result($id, $brand, $model);
-            
                 while ($stmt->fetch()) {
-                    echo "Deleting Car ID: {$id} - {$brand} {$model}<br>";
+                    echo "Updating Car ID: {$id} - {$brand} {$model}<br>";
                 }
-            
-                    $deleteStmt = $conn->prepare('DELETE FROM cars WHERE id = ?');
-                    $deleteStmt->bind_param('i', $deleteItem);
+
+            }
+        $stmt->close();
+        }
+
+    ?>
+
+    <form method="POST">
+        <input type="text" name="updateBrand">
+        <input type="Submit" value="Update Brand">
+    </form>
+
+    <?php
+                if(isset($_POST['updateBrand'])){
                     
-                    if ($deleteStmt->execute()){
+                    $updateBrand = $_POST['updateBrand'];
+
+                    $updateStmt = $conn->prepare('UPDATE cars SET brand = (?) WHERE car_id =(?)');
+                    $updateStmt->bind_param('si', $updateBrand, $updateID);
+                    echo "updateBrand {$updateBrand}, updateID {$updateID}";
+                    
+                    if ($updateStmt->execute()){
                         echo "<h2>Car Updated Successfully</h2>";
                     } else {
-                        echo "Error deleting car: {$deleteStmt->error}";
+                        echo "Error updating car: {$updateStmt->error}";
                     }
-                    $deleteStmt->close();
-            }
-            $stmt->close();
-            $conn->close();
-        }
+                    $updateStmt->close();
+                }
+        
+       
+        $conn->close();
+    
     ?>
     
     <!-- Back to Home button -->
@@ -65,3 +92,5 @@
 
 </body>
 </html>
+
+
