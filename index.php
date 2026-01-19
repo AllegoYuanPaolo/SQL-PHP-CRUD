@@ -41,6 +41,7 @@
         include 'databaseConn.php';
         require 'validate.php';
         
+        //Check if form is set
         if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['username']) && isset($_POST['password'])) {
             $username = $_POST['username'];
             $password = $_POST['password'];
@@ -61,6 +62,7 @@
                         session_start(); //start session to allow user tracking
                         $_SESSION['driver_id'] = $storedDriverID; //store driver ID in session variable
                         $_SESSION['username'] = $username;
+                        
                         header("Location: dashboard.php"); //redirect to dashboard
                         echo "Log-in Successful. Welcome, {$username} from team: {$storedTeam}";
                         exit;
@@ -76,7 +78,6 @@
         $conn->close();
     ?>
 
-  
 
 </body>
 </html>

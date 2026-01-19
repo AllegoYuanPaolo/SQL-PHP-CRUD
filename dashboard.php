@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-</head>
-<body>
-    <?php 
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Dashboard</title>
+    </head>
+    <body>
+        <?php 
         include 'databaseConn.php';
+        
+        
+        
         session_start();
         //if no session variable for driver_id; return to login
         if (!isset($_SESSION['driver_id'])) {
@@ -17,7 +20,23 @@
 
         $username = $_SESSION['username'];
         $driver_id = $_SESSION['driver_id'];
+        
+        $cookieName = "visit_count_{$driver_id}";
 
+        if (isset($_COOKIE[$cookieName])) {
+            $count = $_COOKIE[$cookieName] + 1;
+        } else {
+            $count = 1;
+        }
+        
+        setcookie($cookieName, $count, time() + (86400 * 30 ), "/");
+        
+        if (isset($_COOKIE[$cookieName])){
+            echo "<p>You have visitd the site {$count} times</p>";
+        } else {
+            echo "<p>Welcome! This is your first visit</p>";
+        }
+        
         $stmt = $conn->prepare('SELECT team FROM users WHERE driver_id = ?');
         $stmt->bind_param('i', $driver_id);
 
@@ -26,10 +45,10 @@
         $stmt->execute();
         $stmt->fetch();
 
+    
     ?>
-    
-    
     <h1><?php echo "Welcome, {$username}!"; ?> </h1>
+    <input type="button" value="Log-out"onclick="location.href='logout.php'">
     <hr>
     <h2><?php echo "Team: {$teamName}</h2>"; ?> </h2>
 
@@ -50,6 +69,10 @@
         <legend>Cars</legend>
         <?php 
             include 'databaseConn.php';
+            
+            
+
+
             $stmt = $conn->prepare('SELECT brand, model FROM cars WHERE 
             driver_id = ?');
             $stmt->bind_param('i', $driver_id);
